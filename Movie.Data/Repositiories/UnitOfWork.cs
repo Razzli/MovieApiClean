@@ -2,23 +2,24 @@
 
 namespace Movie.Data.Repositiories
 {
-    public class UnitOfWork : IUnitOfWork
+    public class UnitOfWork(MovieApiContext context, IVideoMovieRepository movieRepository, IReviewRepository reviewRepository,
+        IActorRepository actorRepository) : IUnitOfWork
     {
-        private MovieApiContext _context;
-        public UnitOfWork(MovieApiContext Context)
+
+        public IVideoMovieRepository MovieRepository => movieRepository;
+
+        public IReviewRepository ReviewRepository => reviewRepository;
+
+        public IActorRepository ActorRepository => actorRepository;
+
+        public async Task CompleteAsync()
         {
-            this._context = Context;    
+            await context.SaveChangesAsync();
         }
 
-        public IMovieRepository Movies => throw new NotImplementedException();
-
-        public IReviewRepository Reviews => throw new NotImplementedException();
-
-        public IActorRepository Actors => throw new NotImplementedException();
-
-        public Task CompleteAsync()
+        public async void CancelAsync()
         {
-            throw new NotImplementedException();
+            context.ChangeTracker.Clear();
         }
     }
 }

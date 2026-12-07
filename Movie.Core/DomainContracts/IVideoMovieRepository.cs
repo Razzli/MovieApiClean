@@ -2,7 +2,7 @@
 
 namespace Movie.Core.DomainContracts
 {
-    public interface IMovieRepository
+    public interface IVideoMovieRepository
     {
         Task<IEnumerable<VideoMovie>> GetAllAsync();
         Task<VideoMovie> GetAsync(int id);

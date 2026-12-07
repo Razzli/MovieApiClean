@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="Movie.Core/Movie.Core.csproj" />
-  <Project Path="Movie.Data/Movie.Data.csproj" />
+  <Project Path="Movie.Cores/Movie.Core.csproj" Id="622c0a90-005e-4673-b5b3-a3b972bd498a" />
+  <Project Path="Movie.Datas/Movie.Data.csproj" Id="51de1a53-ca56-490a-82fb-9c43a861dd6a" />
   <Project Path="MovieApiClean/MovieApiClean.csproj" />
 </Solution>

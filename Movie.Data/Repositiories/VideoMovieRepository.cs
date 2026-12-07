@@ -4,7 +4,7 @@ using Movie.Core.Entities;
 
 namespace Movie.Data.Repositiories
 {
-    public class VideoMovieRepository : IMovieRepository
+    public class VideoMovieRepository : IVideoMovieRepository
     {
         private MovieApiContext _context;
         public VideoMovieRepository(MovieApiContext context)

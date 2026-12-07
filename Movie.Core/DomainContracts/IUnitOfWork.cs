@@ -2,9 +2,10 @@
 {
     public interface IUnitOfWork
     {
-        IMovieRepository Movies { get; }
-        IReviewRepository Reviews { get; }
-        IActorRepository Actors { get; }
+        IVideoMovieRepository MovieRepository { get; }
+        IReviewRepository ReviewRepository { get; }
+        IActorRepository ActorRepository { get; }
         Task CompleteAsync();
+        void CancelAsync();
     }
 }

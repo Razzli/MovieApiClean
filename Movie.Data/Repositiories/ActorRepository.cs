@@ -8,7 +8,7 @@ namespace Movie.Data.Repositiories
     public class ActorRepository : IActorRepository
     {
         private MovieApiContext _context;
-        ActorRepository(MovieApiContext context)
+        public ActorRepository(MovieApiContext context)
         {
             this._context = context;
         }
