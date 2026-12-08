@@ -1,8 +1,9 @@
 ﻿using Movie.Core.DomainContracts;
+using Movie.Data.Data;
 
 namespace Movie.Data.Repositiories
 {
-    public class UnitOfWork(MovieApiContext context, IVideoMovieRepository movieRepository, IReviewRepository reviewRepository,
+    public class UnitOfWork(MovieApiCleanContext context, IVideoMovieRepository movieRepository, IReviewRepository reviewRepository,
         IActorRepository actorRepository) : IUnitOfWork
     {
 

@@ -1,13 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Movie.Core.DomainContracts;
 using Movie.Core.Entities;
+using Movie.Data.Data;
 
 namespace Movie.Data.Repositiories
 {
     public class VideoMovieRepository : IVideoMovieRepository
     {
-        private MovieApiContext _context;
-        public VideoMovieRepository(MovieApiContext context)
+        private readonly MovieApiCleanContext _context;
+        public VideoMovieRepository(MovieApiCleanContext context)
         {
             this._context = context;
         }

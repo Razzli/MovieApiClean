@@ -1,14 +1,15 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Movie.Core.DomainContracts;
 using Movie.Core.Entities;
+using Movie.Data.Data;
 using System.Linq.Expressions;
 
 namespace Movie.Data.Repositiories
 {
     public class ActorRepository : IActorRepository
     {
-        private MovieApiContext _context;
-        public ActorRepository(MovieApiContext context)
+        private readonly MovieApiCleanContext _context;
+        public ActorRepository(MovieApiCleanContext context)
         {
             this._context = context;
         }

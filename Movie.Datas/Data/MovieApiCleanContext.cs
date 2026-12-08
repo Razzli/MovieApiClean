@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Movie.Core.Entities;
 
-public class MovieApiContext(DbContextOptions<MovieApiContext> options) : DbContext(options)
+namespace Movie.Data.Data;
+public class MovieApiCleanContext(DbContextOptions<MovieApiCleanContext> options) : DbContext(options)
 {
     public DbSet<VideoMovie> Movie { get; set; } = default!;
     public DbSet<Actor> Actor { get; set; } = default!;

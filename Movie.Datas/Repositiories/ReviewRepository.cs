@@ -1,14 +1,15 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Movie.Core.DomainContracts;
 using Movie.Core.Entities;
+using Movie.Data.Data;
 
 namespace Movie.Data.Repositiories
 {
     public class ReviewRepository : IReviewRepository
     {
-        private MovieApiContext _context;
+        private readonly MovieApiCleanContext _context;
 
-        public ReviewRepository(MovieApiContext context)
+        public ReviewRepository(MovieApiCleanContext context)
         {
             this._context = context;
         }

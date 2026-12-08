@@ -4,7 +4,7 @@ namespace Movie.Data.Data.Seed
 {
     public class DBSeeder
     {
-        public static void Initialize(MovieApiContext context) { 
+        public static void Initialize(MovieApiCleanContext context) { 
 
             if (context.Movie.Any())
             {

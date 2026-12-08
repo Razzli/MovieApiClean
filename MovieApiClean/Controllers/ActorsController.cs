@@ -1,16 +1,20 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
 using Movie.Core.Entities;
+using Movie.Data.Data;
 
 [Route("api/[controller]")]
 [ApiController]
 public class ActorsController : ControllerBase
 {
-    private readonly MovieApiContext _context;
-    public ActorsController(MovieApiContext context)
+    private readonly MovieApiCleanContext _context;
+    private readonly IUnitOfWork _unitOfWork;
+    public ActorsController(MovieApiCleanContext context, IUnitOfWork unitOfWork)
     {
         _context = context;
+        _unitOfWork = unitOfWork;
     }
 
     // GET: api/Actor
