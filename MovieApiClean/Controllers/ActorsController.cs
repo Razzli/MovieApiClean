@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Movie.Contracts.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
 using Movie.Core.Entities;
@@ -10,11 +11,11 @@ using Movie.Data.Data;
 public class ActorsController : ControllerBase
 {
     private readonly MovieApiCleanContext _context;
-    private readonly IUnitOfWork _unitOfWork;
-    public ActorsController(MovieApiCleanContext context, IUnitOfWork unitOfWork)
+    private readonly IServiceManager _serviceManager;
+    public ActorsController(MovieApiCleanContext context, IServiceManager serviceManager)
     {
         _context = context;
-        _unitOfWork = unitOfWork;
+        _serviceManager = serviceManager;
     }
 
     // GET: api/Actor
@@ -35,7 +36,7 @@ public class ActorsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<ActorDTO>> GetActor(int id)
     {
-        var actor = await _context.Actor.FindAsync(id);
+        var actor = await _serviceManager.ActorService.GetAsync(id);
 
         if (actor == null)
         {
@@ -50,7 +51,7 @@ public class ActorsController : ControllerBase
     // PUT: api/Actor/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutActor(int? id, ActorUpdateDTO actorDTO)
+    public async Task<IActionResult> PutActor(int id, ActorUpdateDTO actorDTO)
     {
         if (id != actorDTO.Id)
         {
@@ -61,7 +62,7 @@ public class ActorsController : ControllerBase
         {
             return NotFound();
         }
-        Actor actor = await _context.Actor.FindAsync(id);
+        Actor actor = await _serviceManager.ActorService.GetAsync(id);
 
         actor.Name = actorDTO.Name ?? actor.Name;
         actor.BirthYear = actorDTO.BirthYear ?? actor.BirthYear;
@@ -93,7 +94,7 @@ public class ActorsController : ControllerBase
     public async Task<ActionResult<ActorDTO>> PostActor(ActorCreateDTO actorDTO)
     {
         var actor = new Actor(actorDTO.Name, actorDTO.BirthYear);
-        _context.Actor.Add(actor);
+        _serviceManager.ActorService.Add(actor);
         await _context.SaveChangesAsync();
 
         return CreatedAtAction("GetActor", new { id = actor.Id }, actorDTO);
@@ -101,7 +102,7 @@ public class ActorsController : ControllerBase
 
     // POST: api/movies/3/Actor/2
     [HttpPost("/api/movies/{movieID}/actors/{actorID}")]
-    public async Task<ActionResult> PostMovieActor(int? movieID, int? actorID)
+    public async Task<ActionResult> PostMovieActor(int movieID, int actorID)
     {
         if (!ActorExists(actorID))
         {
@@ -112,8 +113,8 @@ public class ActorsController : ControllerBase
         {
             return NotFound();
         }
-        var movie = await _context.Movie.FindAsync(movieID);
-        var actor = await _context.Actor.FindAsync(actorID);
+        var movie = await _serviceManager.VideoMovieService.GetAsync(movieID);
+        var actor = await _serviceManager.ActorService.GetAsync(actorID);
         if (movie.Actors.Contains(actor)){
             return BadRequest();
         }

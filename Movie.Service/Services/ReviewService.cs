@@ -16,19 +16,19 @@ namespace Movie.Services.Services
             _unitOfWork.ReviewRepository.Add(review);
         }
 
-        public Task<bool> AnyAsync()
+        public async Task<bool> AnyAsync()
         {
-            throw new NotImplementedException();
+            return await _unitOfWork.ReviewRepository.AnyAsync();
         }
 
-        public Task<IEnumerable<Review>> GetAllAsync()
+        public async Task<IEnumerable<Review>> GetAllAsync()
         {
-            throw new NotImplementedException();
+            return await _unitOfWork.ReviewRepository.GetAllAsync();
         }
 
-        public Task<Review> GetAsync(int id)
+        public async Task<Review> GetAsync(int id)
         {
-            throw new NotImplementedException();
+            return await _unitOfWork.ReviewRepository.GetAsync(id);
         }
 
         public void Remove(Review review)

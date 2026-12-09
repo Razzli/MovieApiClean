@@ -16,19 +16,19 @@ namespace Movie.Services.Services
             _unitOfWork.ActorRepository.Add(actor);
         }
 
-        public Task<bool> AnyAsync()
+        public async Task<bool> AnyAsync()
         {
-            throw new NotImplementedException();
+            return await _unitOfWork.ActorRepository.AnyAsync();
         }
 
-        public Task<IEnumerable<Actor>> GetAllAsync()
+        public async Task<IEnumerable<Actor>> GetAllAsync()
         {
-            throw new NotImplementedException();
+            return await _unitOfWork.ActorRepository.GetAllAsync();
         }
 
-        public Task<Actor> GetAsync(int id)
+        public async Task<Actor> GetAsync(int id)
         {
-            throw new NotImplementedException();
+            return await _unitOfWork.ActorRepository.GetAsync(id);
         }
 
         public void Remove(Actor actor)
