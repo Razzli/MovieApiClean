@@ -2,7 +2,6 @@
 using Movie.Core.DomainContracts;
 using Movie.Core.Entities;
 using Movie.Data.Data;
-using System.Linq.Expressions;
 
 namespace Movie.Data.Repositiories
 {
@@ -39,7 +38,7 @@ namespace Movie.Data.Repositiories
             _context.Actor.Remove(actor);
         }
 
-        public void Update(Actor actor)
+        public void UpdateAsync(Actor actor)
         {
             _context.Actor.Update(actor);
         }

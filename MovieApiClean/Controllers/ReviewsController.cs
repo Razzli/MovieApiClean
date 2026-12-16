@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Movie.Contracts.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
 using Movie.Core.Entities;
@@ -9,23 +10,22 @@ using Movie.Data.Data;
 [ApiController]
 public class ReviewsController : ControllerBase
 {
-    private readonly MovieApiCleanContext _context;
-    private readonly IUnitOfWork _unitOfWork;
-    public ReviewsController(MovieApiCleanContext context, IUnitOfWork unitOfWork)
+    private readonly IServiceManager _serviceManager;
+    public ReviewsController(IServiceManager serviceManager)
     {
-        _context = context;
-        _unitOfWork = unitOfWork;
+        _serviceManager = serviceManager;
     }
 
     // GET: api/Movies/5/Reviews
     [HttpGet("/api/movies/{id}/reviews")]
-    public async Task<ActionResult<IEnumerable<ReviewDTO>>> GetReview(int Id)
+    public async Task<ActionResult<IEnumerable<ReviewDTO>>> GetReview(int id)
     {
-        VideoMovie movie = await _context.Movie.FindAsync(Id);
-        if (movie == null) {
+
+        if (!(await _serviceManager.VideoMovieService.VideoMovieExists(id))) {
             return NotFound();
         }
-        List <ReviewDTO> Reviews = movie.Reviews.
+        List<Review> reviews = (await _serviceManager.ReviewService.GetAllAsync()).Where(e => e.MovieID == id).ToList();
+        List <ReviewDTO> Reviews = reviews.
             Select(Review => new ReviewDTO {
                 Id = Review.Id, Comment = Review.Comment, Rating = Review.Rating, ReviewerName = Review.ReviewerName }).ToList();
         return Reviews;
@@ -35,33 +35,33 @@ public class ReviewsController : ControllerBase
     // POST: api/Movies/5/Reviews
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost("/api/movies/{id}/reviews")]
-    public async Task<ActionResult<ReviewDTO>> PostReview(ReviewCreateDTO reviewDTO)
+    public async Task<ActionResult<ReviewDTO>> PostReview(ReviewCreateDTO reviewDTO, int id)
     {
         Review review = new Review(reviewDTO.ReviewerName, reviewDTO.Comment, reviewDTO.Rating);
-        _context.Review.Add(review);
-        await _context.SaveChangesAsync();
+        VideoMovie movie = await _serviceManager.VideoMovieService.GetAsync(id);
+        if (movie == null)
+        {
+            return NotFound();
+        }
+        _serviceManager.ReviewService.Add(review);
+        movie.Reviews.Add(review);
+        _serviceManager.VideoMovieService.Update(movie);
 
         return CreatedAtAction("GetReview", new { id = review.Id }, reviewDTO);
     }
 
     // DELETE: api/Review/5
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteReview(int? id)
+    public async Task<IActionResult> DeleteReview(int id)
     {
-        var review = await _context.Review.FindAsync(id);
+        var review = await _serviceManager.ReviewService.GetAsync(id);
         if (review == null)
         {
             return NotFound();
         }
 
-        _context.Review.Remove(review);
-        await _context.SaveChangesAsync();
+        _serviceManager.ReviewService.Remove(review);
 
         return NoContent();
-    }
-
-    private bool ReviewExists(int? id)
-    {
-        return _context.Review.Any(e => e.Id == id);
     }
 }

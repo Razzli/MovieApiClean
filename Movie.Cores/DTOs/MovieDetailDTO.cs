@@ -10,7 +10,7 @@
         public string Language {  get; set; }
         public int Budget {  get; set; }
         public GenreDTO Genre { get; set; }
-        public List<ReviewDTO> Reviews { get; set; }
-        public List<ActorDTO> Actors { get; set; }
+        public List<ReviewDTO>? Reviews { get; set; }
+        public List<ActorDTO>? Actors { get; set; }
     }
 }

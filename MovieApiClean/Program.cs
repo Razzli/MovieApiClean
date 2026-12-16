@@ -1,8 +1,11 @@
-
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
+using Movie.Contracts.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Data.Data;
+using Movie.Data.Data.Seed;
 using Movie.Data.Repositiories;
+using Movie.Services.Services;
 
 namespace MovieApiClean
 {
@@ -19,12 +22,29 @@ namespace MovieApiClean
 
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
+            builder.Services.AddEndpointsApiExplorer();
+
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc("v1", new OpenApiInfo { Title = "My API", Version = "v1" });
+            });
+
+            //Adds services to the container
+            builder.Services.AddScoped<IVideoMovieService, VideoMovieService>();
+            builder.Services.AddScoped<IActorService, ActorService>();
+            builder.Services.AddScoped<IReviewService, ReviewService>();
+            builder.Services.AddScoped<IGenreService, GenreService>();
+            builder.Services.AddScoped<IMovieDetailsService,  MovieDetailsService>();
+
+            builder.Services.AddScoped<IServiceManager, ServiceManager>();
 
             // Adds repositories to the container
             builder.Services.AddScoped< IVideoMovieRepository, VideoMovieRepository > ();
             builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
             builder.Services.AddScoped<IActorRepository, ActorRepository>();
+            builder.Services.AddScoped<IGenreRepository, GenreRepository>();
+            builder.Services.AddScoped<IMovieDetailsRepository, MovieDetailsRepository>();
+            builder.Services.AddScoped<IActorVideoMovieRepository, ActorVideoMovieRepository>();
 
             // Registers the unit of work
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -34,9 +54,24 @@ namespace MovieApiClean
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
 
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+                var context = services.GetRequiredService<MovieApiCleanContext>();
+                try
+                {
+                    context.Database.Migrate();
+                }
+                catch
+                {
+                    Console.WriteLine("Fel när databasen undersöks");
+                }
+                DBSeeder.Initialize(context);
+            }
             app.UseHttpsRedirection();
 
             app.UseAuthorization();

@@ -14,6 +14,7 @@ namespace Movie.Services.Services
         public void Add(Review review)
         {
             _unitOfWork.ReviewRepository.Add(review);
+            _unitOfWork.CompleteAsync();
         }
 
         public async Task<bool> AnyAsync()
@@ -31,14 +32,21 @@ namespace Movie.Services.Services
             return await _unitOfWork.ReviewRepository.GetAsync(id);
         }
 
+        public async Task<bool> ReviewExists(int id)
+        {
+            return (await _unitOfWork.ReviewRepository.GetAllAsync()).Any(e => e.Id == id);
+        }
+
         public void Remove(Review review)
         {
             _unitOfWork.ReviewRepository.Remove(review);
+            _unitOfWork.CompleteAsync();
         }
 
         public void Update(Review review)
         {
             _unitOfWork.ReviewRepository.Update(review);
+            _unitOfWork.CompleteAsync();
         }
     }
 }

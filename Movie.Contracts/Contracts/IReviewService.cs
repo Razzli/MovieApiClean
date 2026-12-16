@@ -7,6 +7,7 @@ namespace Movie.Contracts.Contracts
         Task<IEnumerable<Review>> GetAllAsync();
         Task<Review> GetAsync(int id);
         Task<bool> AnyAsync();
+        Task<bool> ReviewExists(int id);
         void Add(Review review);
         void Update(Review review);
         void Remove(Review review);

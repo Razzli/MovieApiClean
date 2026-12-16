@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Movie.Contracts.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
 using Movie.Core.Entities;
@@ -10,19 +11,17 @@ using System.Reflection;
 [ApiController]
 public class MoviesController : ControllerBase
 {
-    private readonly MovieApiCleanContext _context;
-    private readonly IUnitOfWork _unitOfWork;
-    public MoviesController(MovieApiCleanContext context, IUnitOfWork unitOfWork)
+    private readonly IServiceManager _serviceManager;
+    public MoviesController(IServiceManager serviceManager)
     {
-        _context = context;
-        _unitOfWork = unitOfWork;
+        _serviceManager = serviceManager;
     }
 
     // GET: api/Movie
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MovieDTO>>> GetMovies()
     {
-        var movieDTOs = (await _context.Movie.ToListAsync()).Select(
+        var movieDTOs = (await _serviceManager.VideoMovieService.GetAllAsync()).Select(
             Movie => new MovieDTO() 
             { 
                 Id = Movie.Id,
@@ -37,7 +36,7 @@ public class MoviesController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<MovieDTO>> GetMovie(int id)
     {
-        var movie = await _context.Movie.FindAsync(id);
+        var movie = await _serviceManager.VideoMovieService.GetAsync(id);
 
         if (movie == null)
         {
@@ -58,12 +57,15 @@ public class MoviesController : ControllerBase
     [HttpGet("{id}/details")]
     public async Task<ActionResult<MovieDetailDTO>> GetMovieDetails(int id)
     {
-        var movie = await _context.Movie.FindAsync(id);
-
+        VideoMovie movie = await _serviceManager.VideoMovieService.GetAsync(id);
         if (movie == null)
         {
             return NotFound();
         }
+        movie.MovieDetails = await _serviceManager.MovieDetailsService.GetAsync(movie.Id);
+        movie.Genre = (await _serviceManager.GenreService.GetAllAsync()).FirstOrDefault(e => e.Movies.Contains(movie));
+        movie.Reviews = (await _serviceManager.ReviewService.GetAllAsync()).Where(e => e.MovieID == movie.Id).ToList();
+        movie.Actors = (await _serviceManager.ActorService.GetMovieActors(movie.Id)).ToList();
 
         MovieDetailDTO movieDetails = new MovieDetailDTO()
         {
@@ -76,9 +78,9 @@ public class MoviesController : ControllerBase
             Budget = movie.MovieDetails.Budget,
             Reviews = movie.Reviews.Select(
                 Review => new ReviewDTO() { Id = Review.Id, ReviewerName = Review.ReviewerName, 
-                    Comment = Review.Comment, Rating = Review.Rating}).ToList(),
+                    Comment = Review.Comment, Rating = Review.Rating}).ToList() ?? null,
             Actors = movie.Actors.Select(
-                Actor => new ActorDTO() { Id = Actor.Id, Name = Actor.Name, BirthYear = Actor.BirthYear}).ToList(),
+                Actor => new ActorDTO() { Id = Actor.Id, Name = Actor.Name, BirthYear = Actor.BirthYear}).ToList() ?? null,
             Genre = new GenreDTO() { Id = movie.Genre.Id, Name = movie.Genre.Name }
         };
 
@@ -88,18 +90,19 @@ public class MoviesController : ControllerBase
     // PUT: api/Movie/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutMovie(int? id, MovieUpdateDTO moviedto)
+    public async Task<IActionResult> PutMovie(int id, MovieUpdateDTO moviedto)
     {
         if (id != moviedto.Id)
         {
             return BadRequest();
         }
 
-        if (!MovieExists(id))
+        if (!(await _serviceManager.VideoMovieService.VideoMovieExists(id)))
         {
             return NotFound();
         }
-        VideoMovie movie = (await _context.Movie.FindAsync(id));
+        VideoMovie movie = (await _serviceManager.VideoMovieService.GetAsync(id));
+        movie.MovieDetails = (await _serviceManager.MovieDetailsService.GetAsync(id));
         movie.Title = moviedto.Title ?? movie.Title;
         movie.Duration = moviedto.Duration ?? movie.Duration;
         movie.Year = moviedto.Year ?? movie.Year;
@@ -107,15 +110,13 @@ public class MoviesController : ControllerBase
         movie.MovieDetails.Synopsis = moviedto.Synopsis ?? movie.MovieDetails.Synopsis;
         movie.MovieDetails.Budget = moviedto.Budget ?? movie.MovieDetails.Budget;
 
-        _context.Entry(movie).State = EntityState.Modified;
-
         try
         {
-            await _context.SaveChangesAsync();
+            _serviceManager.VideoMovieService.Update(movie);
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!MovieExists(id))
+            if (!(await _serviceManager.VideoMovieService.VideoMovieExists(id)))
             {
                 return NotFound();
             }
@@ -135,30 +136,24 @@ public class MoviesController : ControllerBase
     {
         var movie = new VideoMovie(movieCreateDTO.Title, movieCreateDTO.Year, movieCreateDTO.Duration);
         movie.MovieDetails = new MovieDetails(movieCreateDTO.Synopsis, movieCreateDTO.Language, movieCreateDTO.Budget);
-        _context.Movie.Add(movie);
-        await _context.SaveChangesAsync();
+        _serviceManager.VideoMovieService.Add(movie);
 
         return CreatedAtAction("GetMovie", new { id = movie.Id }, movieCreateDTO);
     }
     
     // DELETE: api/Movie/5
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteMovie(int? id)
+    public async Task<IActionResult> DeleteMovie(int id)
     {
-        var movie = await _context.Movie.FindAsync(id);
+        var movie = await _serviceManager.VideoMovieService.GetAsync(id);
         if (movie == null)
         {
             return NotFound();
         }
 
-        _context.Movie.Remove(movie);
-        await _context.SaveChangesAsync();
+        _serviceManager.VideoMovieService.Remove(movie);
+        _serviceManager.MovieDetailsService.Remove(await _serviceManager.MovieDetailsService.GetAsync(movie.Id));
 
         return NoContent();
-    }
-
-    private bool MovieExists(int? id)
-    {
-        return _context.Movie.Any(e => e.Id == id);
     }
 }

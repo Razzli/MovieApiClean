@@ -8,7 +8,7 @@ namespace Movie.Core.DomainContracts
         Task<Actor> GetAsync(int id);
         Task<bool> AnyAsync();
         void Add(Actor actor);
-        void Update(Actor actor);
+        void UpdateAsync(Actor actor);
         void Remove(Actor actor);
     }
 }

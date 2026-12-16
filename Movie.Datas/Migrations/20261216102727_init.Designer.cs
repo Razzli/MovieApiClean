@@ -11,7 +11,7 @@ using Movie.Data.Data;
 namespace Movie.Data.Migrations
 {
     [DbContext(typeof(MovieApiCleanContext))]
-    [Migration("20261208125628_init")]
+    [Migration("20261216102727_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -23,21 +23,6 @@ namespace Movie.Data.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
-
-            modelBuilder.Entity("ActorVideoMovie", b =>
-                {
-                    b.Property<int>("ActorsId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MoviesId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ActorsId", "MoviesId");
-
-                    b.HasIndex("MoviesId");
-
-                    b.ToTable("ActorVideoMovie");
-                });
 
             modelBuilder.Entity("Movie.Core.Entities.Actor", b =>
                 {
@@ -57,6 +42,21 @@ namespace Movie.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Actor");
+                });
+
+            modelBuilder.Entity("Movie.Core.Entities.ActorVideoMovie", b =>
+                {
+                    b.Property<int>("ActorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VideoMovieId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ActorId", "VideoMovieId");
+
+                    b.HasIndex("VideoMovieId");
+
+                    b.ToTable("ActorVideoMovie");
                 });
 
             modelBuilder.Entity("Movie.Core.Entities.Genre", b =>
@@ -163,19 +163,23 @@ namespace Movie.Data.Migrations
                     b.ToTable("Movie");
                 });
 
-            modelBuilder.Entity("ActorVideoMovie", b =>
+            modelBuilder.Entity("Movie.Core.Entities.ActorVideoMovie", b =>
                 {
-                    b.HasOne("Movie.Core.Entities.Actor", null)
+                    b.HasOne("Movie.Core.Entities.Actor", "actor")
                         .WithMany()
-                        .HasForeignKey("ActorsId")
+                        .HasForeignKey("ActorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Movie.Core.Entities.VideoMovie", null)
+                    b.HasOne("Movie.Core.Entities.VideoMovie", "videoMovie")
                         .WithMany()
-                        .HasForeignKey("MoviesId")
+                        .HasForeignKey("VideoMovieId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("actor");
+
+                    b.Navigation("videoMovie");
                 });
 
             modelBuilder.Entity("Movie.Core.Entities.MovieDetails", b =>

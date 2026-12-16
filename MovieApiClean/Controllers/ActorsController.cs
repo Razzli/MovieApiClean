@@ -10,11 +10,9 @@ using Movie.Data.Data;
 [ApiController]
 public class ActorsController : ControllerBase
 {
-    private readonly MovieApiCleanContext _context;
     private readonly IServiceManager _serviceManager;
-    public ActorsController(MovieApiCleanContext context, IServiceManager serviceManager)
+    public ActorsController(IServiceManager serviceManager)
     {
-        _context = context;
         _serviceManager = serviceManager;
     }
 
@@ -22,7 +20,7 @@ public class ActorsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ActorDTO>>> GetActor()
     {
-        var actorsDTO = (await _context.Actor.ToListAsync())
+        var actorsDTO = (await _serviceManager.ActorService.GetAllAsync())
             .Select(Actor => new ActorDTO()
             {
                 Id = Actor.Id,
@@ -58,7 +56,7 @@ public class ActorsController : ControllerBase
             return BadRequest();
         }
 
-        if (!ActorExists(id))
+        if (!(await _serviceManager.ActorService.ActorExists(id)))
         {
             return NotFound();
         }
@@ -67,15 +65,13 @@ public class ActorsController : ControllerBase
         actor.Name = actorDTO.Name ?? actor.Name;
         actor.BirthYear = actorDTO.BirthYear ?? actor.BirthYear;
 
-        _context.Entry(actor).State = EntityState.Modified;
-
         try
         {
-            await _context.SaveChangesAsync();
+            _serviceManager.ActorService.Update(actor);
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!ActorExists(id))
+            if (!(await _serviceManager.ActorService.ActorExists(id)))
             {
                 return NotFound();
             }
@@ -95,21 +91,20 @@ public class ActorsController : ControllerBase
     {
         var actor = new Actor(actorDTO.Name, actorDTO.BirthYear);
         _serviceManager.ActorService.Add(actor);
-        await _context.SaveChangesAsync();
 
         return CreatedAtAction("GetActor", new { id = actor.Id }, actorDTO);
     }
-
+    //Todo: create service for this
     // POST: api/movies/3/Actor/2
     [HttpPost("/api/movies/{movieID}/actors/{actorID}")]
     public async Task<ActionResult> PostMovieActor(int movieID, int actorID)
     {
-        if (!ActorExists(actorID))
+        if (!(await _serviceManager.ActorService.ActorExists(actorID)))
         {
             return NotFound();
         }
 
-        if (!_context.Movie.Any(e => e.Id == movieID))
+        if (!(await _serviceManager.VideoMovieService.VideoMovieExists(movieID)))
         {
             return NotFound();
         }
@@ -119,30 +114,23 @@ public class ActorsController : ControllerBase
             return BadRequest();
         }
 
-        movie.Actors.Add(actor);
-        await _context.SaveChangesAsync();
+        _serviceManager.VideoMovieService.AddActor(movie, actor);
 
         return Accepted();
     }
 
     // DELETE: api/Actor/5
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteActor(int? id)
+    public async Task<IActionResult> DeleteActor(int id)
     {
-        var actor = await _context.Actor.FindAsync(id);
+        var actor = await _serviceManager.ActorService.GetAsync(id);
         if (actor == null)
         {
             return NotFound();
         }
 
-        _context.Actor.Remove(actor);
-        await _context.SaveChangesAsync();
+        _serviceManager.ActorService.Remove(actor);
 
         return NoContent();
-    }
-
-    private bool ActorExists(int? id)
-    {
-        return _context.Actor.Any(e => e.Id == id);
     }
 }

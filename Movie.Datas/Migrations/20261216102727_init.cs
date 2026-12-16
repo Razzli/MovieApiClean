@@ -63,21 +63,21 @@ namespace Movie.Data.Migrations
                 name: "ActorVideoMovie",
                 columns: table => new
                 {
-                    ActorsId = table.Column<int>(type: "int", nullable: false),
-                    MoviesId = table.Column<int>(type: "int", nullable: false)
+                    ActorId = table.Column<int>(type: "int", nullable: false),
+                    VideoMovieId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ActorVideoMovie", x => new { x.ActorsId, x.MoviesId });
+                    table.PrimaryKey("PK_ActorVideoMovie", x => new { x.ActorId, x.VideoMovieId });
                     table.ForeignKey(
-                        name: "FK_ActorVideoMovie_Actor_ActorsId",
-                        column: x => x.ActorsId,
+                        name: "FK_ActorVideoMovie_Actor_ActorId",
+                        column: x => x.ActorId,
                         principalTable: "Actor",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_ActorVideoMovie_Movie_MoviesId",
-                        column: x => x.MoviesId,
+                        name: "FK_ActorVideoMovie_Movie_VideoMovieId",
+                        column: x => x.VideoMovieId,
                         principalTable: "Movie",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -128,9 +128,9 @@ namespace Movie.Data.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ActorVideoMovie_MoviesId",
+                name: "IX_ActorVideoMovie_VideoMovieId",
                 table: "ActorVideoMovie",
-                column: "MoviesId");
+                column: "VideoMovieId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Movie_GenreId",

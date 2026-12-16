@@ -14,11 +14,18 @@ namespace Movie.Services.Services
         public void Add(Actor actor)
         {
             _unitOfWork.ActorRepository.Add(actor);
+            _unitOfWork.CompleteAsync();
         }
 
         public async Task<bool> AnyAsync()
         {
             return await _unitOfWork.ActorRepository.AnyAsync();
+        }
+
+        public async Task<IEnumerable<Actor>> GetMovieActors(int movieId)
+        {
+            List<int> actorsID = (await _unitOfWork.ActorVideoMovieRepository.GetAllAsync()).Where(e => e.VideoMovieId == movieId).Select(e => e.ActorId).ToList();
+            return (await _unitOfWork.ActorRepository.GetAllAsync()).Where(e => actorsID.Contains(e.Id));
         }
 
         public async Task<IEnumerable<Actor>> GetAllAsync()
@@ -31,14 +38,21 @@ namespace Movie.Services.Services
             return await _unitOfWork.ActorRepository.GetAsync(id);
         }
 
+        public async Task<bool> ActorExists(int id)
+        {
+            return (await _unitOfWork.ActorRepository.GetAllAsync()).Any(e => e.Id == id);
+        }
+
         public void Remove(Actor actor)
         {
             _unitOfWork.ActorRepository.Remove(actor);
+            _unitOfWork.CompleteAsync();
         }
 
         public void Update(Actor actor)
         {
-            _unitOfWork.ActorRepository.Update(actor);
+            _unitOfWork.ActorRepository.UpdateAsync(actor);
+            _unitOfWork.CompleteAsync();
         }
     }
 }

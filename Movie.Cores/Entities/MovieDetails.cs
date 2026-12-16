@@ -4,7 +4,7 @@
     {
         private int _id;
         private string _synopsis = string.Empty;
-        private string _langueage =string.Empty;
+        private string _langueage = string.Empty;
         private int _budget;
 
         public MovieDetails(string synopsis, string langueage, int budget)

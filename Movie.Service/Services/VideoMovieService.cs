@@ -14,6 +14,7 @@ namespace Movie.Services.Services
         public void Add(VideoMovie movie)
         {
             _unitOfWork.MovieRepository.Add(movie);
+            _unitOfWork.CompleteAsync();
         }
 
         public async Task<bool> AnyAsync()
@@ -31,14 +32,27 @@ namespace Movie.Services.Services
             return await _unitOfWork.MovieRepository.GetAsync(id);
         }
 
+        public async Task<bool> VideoMovieExists(int id)
+        {
+            return (await _unitOfWork.MovieRepository.GetAllAsync()).Any(e => e.Id == id);
+        }
+        
+        public void AddActor(VideoMovie movie, Actor actor)
+        {
+            movie.Actors.Add(actor);
+            _unitOfWork.CompleteAsync();
+        }
+
         public void Remove(VideoMovie movie)
         {
             _unitOfWork.MovieRepository.Remove(movie);
+            _unitOfWork.CompleteAsync();
         }
 
         public void Update(VideoMovie movie)
         {
             _unitOfWork.MovieRepository.Update(movie);
+            _unitOfWork.CompleteAsync();
         }
     }
 }
