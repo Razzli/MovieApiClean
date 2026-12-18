@@ -4,6 +4,7 @@ using Movie.Contracts.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
 using Movie.Core.Entities;
+using Movie.Core.Paging;
 using Movie.Data.Data;
 
 [Route("api/[controller]")]
@@ -18,17 +19,18 @@ public class ReviewsController : ControllerBase
 
     // GET: api/Movies/5/Reviews
     [HttpGet("/api/movies/{id}/reviews")]
-    public async Task<ActionResult<IEnumerable<ReviewDTO>>> GetReview(int id)
+    public async Task<ActionResult<PagedResult<ReviewDTO>>> GetReview(int id, int? pageSize, int? page)
     {
 
         if (!(await _serviceManager.VideoMovieService.VideoMovieExists(id))) {
             return NotFound();
         }
         List<Review> reviews = (await _serviceManager.ReviewService.GetAllAsync()).Where(e => e.MovieID == id).ToList();
-        List <ReviewDTO> Reviews = reviews.
+        PaginatedList<ReviewDTO> Reviews = new PaginatedList<ReviewDTO>(reviews.
             Select(Review => new ReviewDTO {
-                Id = Review.Id, Comment = Review.Comment, Rating = Review.Rating, ReviewerName = Review.ReviewerName }).ToList();
-        return Reviews;
+                Id = Review.Id, Comment = Review.Comment, Rating = Review.Rating, ReviewerName = Review.ReviewerName }).ToList(),
+                pageSize ?? 10, page ?? 1);
+        return new PagedResult<ReviewDTO>(Reviews);
     }
 
 

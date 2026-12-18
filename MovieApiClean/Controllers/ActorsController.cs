@@ -4,6 +4,7 @@ using Movie.Contracts.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
 using Movie.Core.Entities;
+using Movie.Core.Paging;
 using Movie.Data.Data;
 
 [Route("api/[controller]")]
@@ -18,16 +19,19 @@ public class ActorsController : ControllerBase
 
     // GET: api/Actor
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ActorDTO>>> GetActor()
+    [Produces("application/json")]
+    public async Task<ActionResult<PagedResult<ActorDTO>>> GetActor(int? pageSize, int? page)
     {
-        var actorsDTO = (await _serviceManager.ActorService.GetAllAsync())
+        PaginatedList<ActorDTO> actorsDTO = new PaginatedList<ActorDTO>((await _serviceManager.ActorService.GetAllAsync())
             .Select(Actor => new ActorDTO()
             {
                 Id = Actor.Id,
                 Name = Actor.Name,
                 BirthYear = Actor.BirthYear,
-            }).ToList();
-        return actorsDTO;
+            }).ToList(), pageSize ?? 10, page ?? 1);
+        
+
+        return new PagedResult<ActorDTO>(actorsDTO);
     }
 
     // GET: api/Actor/5

@@ -4,6 +4,7 @@ using Movie.Contracts.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTOs;
 using Movie.Core.Entities;
+using Movie.Core.Paging;
 using Movie.Data.Data;
 using System.Reflection;
 
@@ -19,17 +20,17 @@ public class MoviesController : ControllerBase
 
     // GET: api/Movie
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<MovieDTO>>> GetMovies()
+    public async Task<ActionResult<PagedResult<MovieDTO>>> GetMovies(int? pageSize, int? page)
     {
-        var movieDTOs = (await _serviceManager.VideoMovieService.GetAllAsync()).Select(
+        PaginatedList<MovieDTO> movieDTOs = new PaginatedList<MovieDTO>((await _serviceManager.VideoMovieService.GetAllAsync()).Select(
             Movie => new MovieDTO() 
             { 
                 Id = Movie.Id,
                 Title = Movie.Title,
                 Year = Movie.Year,
                 Duration = Movie.Duration
-            }).ToList();
-        return movieDTOs;
+            }).ToList(), pageSize ?? 10, page ?? 1);
+        return new PagedResult<MovieDTO>(movieDTOs);
     }
 
     // GET: api/Movie/5

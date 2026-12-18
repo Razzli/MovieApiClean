@@ -24,7 +24,8 @@ namespace Movie.Services.Services
 
         public async Task<IEnumerable<Actor>> GetMovieActors(int movieId)
         {
-            List<int> actorsID = (await _unitOfWork.ActorVideoMovieRepository.GetAllAsync()).Where(e => e.VideoMovieId == movieId).Select(e => e.ActorId).ToList();
+            List<int> actorsID = (await _unitOfWork.ActorVideoMovieRepository.GetAllAsync())
+                .Where(e => e.VideoMovieId == movieId).Select(e => e.ActorId).ToList();
             return (await _unitOfWork.ActorRepository.GetAllAsync()).Where(e => actorsID.Contains(e.Id));
         }
 
