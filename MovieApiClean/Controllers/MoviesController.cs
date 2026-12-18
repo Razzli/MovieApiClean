@@ -111,6 +111,15 @@ public class MoviesController : ControllerBase
         movie.MovieDetails.Synopsis = moviedto.Synopsis ?? movie.MovieDetails.Synopsis;
         movie.MovieDetails.Budget = moviedto.Budget ?? movie.MovieDetails.Budget;
 
+        if (moviedto.Genre != null)
+        {
+            List<Genre> genres = (await _serviceManager.GenreService.GetAllAsync()).ToList();
+            if (genres.Select(e => e.Name == moviedto.Genre).Any())
+            {
+                movie.Genre = genres.Where(e => e.Name == moviedto.Genre).First();
+            }
+        }
+
         try
         {
             _serviceManager.VideoMovieService.Update(movie);
@@ -135,7 +144,10 @@ public class MoviesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<MovieDTO>> PostMovie(MovieCreateDTO movieCreateDTO)
     {
+        List<Genre> genres = (await _serviceManager.GenreService.GetAllAsync()).ToList();
+        if (!genres.Where(e => e.Name == movieCreateDTO.Genre).Any()) return NotFound();
         VideoMovie movie = new VideoMovie(movieCreateDTO.Title, movieCreateDTO.Year, movieCreateDTO.Duration);
+        movie.Genre = genres.Where(e => e.Name == movieCreateDTO.Genre).First();
         movie.MovieDetails = new MovieDetails(movieCreateDTO.Synopsis, movieCreateDTO.Language, movieCreateDTO.Budget);
         _serviceManager.VideoMovieService.Add(movie);
 
@@ -151,9 +163,7 @@ public class MoviesController : ControllerBase
         {
             return NotFound();
         }
-
         _serviceManager.VideoMovieService.Remove(movie);
-        _serviceManager.MovieDetailsService.Remove(await _serviceManager.MovieDetailsService.GetAsync(movie.Id));
 
         return NoContent();
     }

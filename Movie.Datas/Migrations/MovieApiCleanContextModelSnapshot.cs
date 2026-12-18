@@ -64,6 +64,12 @@ namespace Movie.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("MaxActors")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxBudget")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

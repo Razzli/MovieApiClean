@@ -11,10 +11,10 @@ namespace Movie.Services.Services
         {
             _unitOfWork = unitOfWork;
         }
-        public void Add(VideoMovie movie)
+        public async void Add(VideoMovie movie)
         {
             _unitOfWork.MovieRepository.Add(movie);
-            _unitOfWork.CompleteAsync();
+            await _unitOfWork.CompleteAsync();
         }
 
         public async Task<bool> AnyAsync()
@@ -37,22 +37,24 @@ namespace Movie.Services.Services
             return (await _unitOfWork.MovieRepository.GetAllAsync()).Any(e => e.Id == id);
         }
         
-        public void AddActor(VideoMovie movie, Actor actor)
+        public async void AddActor(VideoMovie movie, Actor actor)
         {
             movie.Actors.Add(actor);
-            _unitOfWork.CompleteAsync();
+            await _unitOfWork.CompleteAsync();
         }
 
-        public void Remove(VideoMovie movie)
+        public async void Remove(VideoMovie movie)
         {
+            MovieDetails details = await _unitOfWork.MovieDetailsRepository.GetAsync(movie.Id);
             _unitOfWork.MovieRepository.Remove(movie);
-            _unitOfWork.CompleteAsync();
+            _unitOfWork.MovieDetailsRepository.Remove(details);
+            await _unitOfWork.CompleteAsync();
         }
 
-        public void Update(VideoMovie movie)
+        public async void Update(VideoMovie movie)
         {
             _unitOfWork.MovieRepository.Update(movie);
-            _unitOfWork.CompleteAsync();
+            await _unitOfWork.CompleteAsync();
         }
     }
 }

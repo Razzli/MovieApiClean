@@ -11,7 +11,7 @@ using Movie.Data.Data;
 namespace Movie.Data.Migrations
 {
     [DbContext(typeof(MovieApiCleanContext))]
-    [Migration("20261216102727_init")]
+    [Migration("20261218142212_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -66,6 +66,12 @@ namespace Movie.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MaxActors")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxBudget")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
