@@ -10,8 +10,17 @@ namespace Movie.Data.Data.Seed
             {
                 return;   // Databasen är redan seedad
             }
+            Genre[] genres = new Genre[]
+            {
+                new Genre("Thriller", 50, 100000000),
+                new Genre("Comedy", 15, 10000000),
+                new Genre("Crime", 20, 5000000),
+                new Genre("Documentary", 10, 1000000),
+                new Genre("Parody", 2, 10000),
+                new Genre("Cinema", 5, 1000000)
+            };
             
-            var movies = new VideoMovie[]
+            VideoMovie[] movies = new VideoMovie[]
             {
                 new VideoMovie("De hänsynslösa (Reservoir Dogs)", 1992, 99)
                 {
@@ -25,7 +34,7 @@ namespace Movie.Data.Data.Seed
                         new Actor("Tim Roth", 1961)
                     },
 
-                    Genre = new Genre("Thriller"),
+                    Genre = genres[1],
                     Reviews = new Review[] {
                         new Review("Adam Brannon", "After last year’s bitterly disappointing Once Upon A Time in Hollywood bla bla.", 4)
                     }
@@ -45,7 +54,7 @@ namespace Movie.Data.Data.Seed
                         new Actor("John Cleese", 1939),
                         new Actor("Erid Idle", 1943),
                     },
-                    Genre = new Genre("Comedy"),
+                    Genre = genres[2],
                     Reviews = new Review[] {
                         new Review("Adam Brannon", "After last year’s bitterly disappointing Once Upon A Time in Hollywood bla bla.", 4)
                     }
@@ -65,13 +74,13 @@ namespace Movie.Data.Data.Seed
                         new Actor("Christopher Waltz", 1956)
                     },
 
-                    Genre = new Genre("Crime"),
+                    Genre = genres[3],
                     Reviews = new Review[] {
                         new Review ("Adam Brannon", "After last year’s bitterly disappointing Once Upon A Time in Hollywood bla bla.", 4)
                     }
                 },
             };
-
+            context.Genre.AddRange(genres);
             context.Movie.AddRange(movies);
             context.SaveChanges();
         }

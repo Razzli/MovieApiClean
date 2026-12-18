@@ -135,7 +135,7 @@ public class MoviesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<MovieDTO>> PostMovie(MovieCreateDTO movieCreateDTO)
     {
-        var movie = new VideoMovie(movieCreateDTO.Title, movieCreateDTO.Year, movieCreateDTO.Duration);
+        VideoMovie movie = new VideoMovie(movieCreateDTO.Title, movieCreateDTO.Year, movieCreateDTO.Duration);
         movie.MovieDetails = new MovieDetails(movieCreateDTO.Synopsis, movieCreateDTO.Language, movieCreateDTO.Budget);
         _serviceManager.VideoMovieService.Add(movie);
 
@@ -146,7 +146,7 @@ public class MoviesController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteMovie(int id)
     {
-        var movie = await _serviceManager.VideoMovieService.GetAsync(id);
+        VideoMovie movie = await _serviceManager.VideoMovieService.GetAsync(id);
         if (movie == null)
         {
             return NotFound();

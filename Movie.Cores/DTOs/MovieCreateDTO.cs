@@ -16,5 +16,7 @@ namespace Movie.Core.DTOs
         public string Language { get; set; }
         [Required(ErrorMessage = "Budget är ett krav"), Range(0, int.MaxValue, ErrorMessage = "Budget får inte vara negativ")]
         public int Budget { get; set; }
+        [Required(ErrorMessage = "Genre är ett krav")]
+        public string Genre { get; set; }
     }
 }
