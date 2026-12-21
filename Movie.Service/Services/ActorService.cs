@@ -1,4 +1,4 @@
-﻿using Movie.Contracts.Contracts;
+﻿using Movie.Contracts.Contracts.Services;
 using Movie.Core.DomainContracts;
 using Movie.Core.Entities;
 
@@ -11,10 +11,10 @@ namespace Movie.Services.Services
         {
             _unitOfWork = unitOfWork;
         }
-        public void Add(Actor actor)
+        public async Task Add(Actor actor)
         {
             _unitOfWork.ActorRepository.Add(actor);
-            _unitOfWork.CompleteAsync();
+            await _unitOfWork.CompleteAsync();
         }
 
         public async Task<bool> AnyAsync()
@@ -44,16 +44,16 @@ namespace Movie.Services.Services
             return (await _unitOfWork.ActorRepository.GetAllAsync()).Any(e => e.Id == id);
         }
 
-        public void Remove(Actor actor)
+        public async Task Remove(Actor actor)
         {
             _unitOfWork.ActorRepository.Remove(actor);
-            _unitOfWork.CompleteAsync();
+            await _unitOfWork.CompleteAsync();
         }
 
-        public void Update(Actor actor)
+        public async Task Update(Actor actor)
         {
             _unitOfWork.ActorRepository.UpdateAsync(actor);
-            _unitOfWork.CompleteAsync();
+            await _unitOfWork.CompleteAsync();
         }
     }
 }

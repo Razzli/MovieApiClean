@@ -1,6 +1,6 @@
 ﻿using Movie.Core.Entities;
 
-namespace Movie.Contracts.Contracts
+namespace Movie.Contracts.Contracts.Services
 {
     public interface IMovieDetailsService
     {
@@ -8,8 +8,8 @@ namespace Movie.Contracts.Contracts
         Task<MovieDetails> GetAsync(int movieId);
         Task<bool> AnyAsync();
         Task<bool> MovieDetailsExist(int id);
-        void Add(MovieDetails movieDetails);
-        void Update(MovieDetails movieDetails);
-        void Remove(MovieDetails movieDetails);
+        Task Add(MovieDetails movieDetails);
+        Task Update(MovieDetails movieDetails);
+        Task Remove(MovieDetails movieDetails);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using Movie.Core.Entities;
 
-namespace Movie.Contracts.Contracts
+namespace Movie.Contracts.Contracts.Services
 {
     public interface IVideoMovieService
     {
@@ -8,9 +8,9 @@ namespace Movie.Contracts.Contracts
         Task<VideoMovie> GetAsync(int id);
         Task<bool> AnyAsync();
         Task<bool> VideoMovieExists(int id);
-        void AddActor(VideoMovie movie, Actor actor);
-        void Add(VideoMovie movie);
-        void Update(VideoMovie movie);
-        void Remove(VideoMovie movie);
+        Task AddActor(VideoMovie movie, Actor actor);
+        Task Add(VideoMovie movie);
+        Task Update(VideoMovie movie);
+        Task Remove(VideoMovie movie);
     }
 }

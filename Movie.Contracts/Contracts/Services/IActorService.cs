@@ -1,7 +1,7 @@
 ﻿using Movie.Core.DomainContracts;
 using Movie.Core.Entities;
 
-namespace Movie.Contracts.Contracts
+namespace Movie.Contracts.Contracts.Services
 {
     public interface IActorService
     {
@@ -10,9 +10,9 @@ namespace Movie.Contracts.Contracts
         Task<IEnumerable<Actor>> GetMovieActors(int movieId);
         Task<bool> AnyAsync();
         Task<bool> ActorExists(int id);
-        void Add(Actor actor);
-        void Update(Actor actor);
-        void Remove(Actor actor);
+        Task Add(Actor actor);
+        Task Update(Actor actor);
+        Task Remove(Actor actor);
 
     }
 }

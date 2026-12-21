@@ -1,6 +1,6 @@
 ﻿using Movie.Core.Entities;
 
-namespace Movie.Contracts.Contracts
+namespace Movie.Contracts.Contracts.Services
 {
     public interface IReviewService
     {
@@ -8,8 +8,8 @@ namespace Movie.Contracts.Contracts
         Task<Review> GetAsync(int id);
         Task<bool> AnyAsync();
         Task<bool> ReviewExists(int id);
-        void Add(Review review);
-        void Update(Review review);
-        void Remove(Review review);
+        Task Add(Review review);
+        Task Update(Review review);
+        Task Remove(Review review);
     }
 }

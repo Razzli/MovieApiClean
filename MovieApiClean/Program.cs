@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
-using Movie.Contracts.Contracts;
+using Movie.Contracts.Contracts.Services;
 using Movie.Core.DomainContracts;
 using Movie.Data.Data;
 using Movie.Data.Data.Seed;
@@ -28,6 +28,7 @@ namespace MovieApiClean
             {
                 options.SwaggerDoc("v1", new OpenApiInfo { Title = "My API", Version = "v1" });
             });
+            builder.Services.AddProblemDetails();
 
             //Adds services to the container
             builder.Services.AddScoped<IVideoMovieService, VideoMovieService>();
@@ -50,12 +51,15 @@ namespace MovieApiClean
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             var app = builder.Build();
+            app.UseExceptionHandler();
+            app.UseStatusCodePages();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
+                app.UseDeveloperExceptionPage();
             }
 
             using (var scope = app.Services.CreateScope())

@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Movie.Contracts.Contracts;
-using Movie.Core.DomainContracts;
+using Movie.Contracts.Contracts.Services;
 using Movie.Core.DTOs;
 using Movie.Core.Entities;
 using Movie.Core.Paging;
-using Movie.Data.Data;
+
+namespace Movie.Presentation.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -71,7 +71,7 @@ public class ActorsController : ControllerBase
 
         try
         {
-            _serviceManager.ActorService.Update(actor);
+            await _serviceManager.ActorService.Update(actor);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -94,7 +94,7 @@ public class ActorsController : ControllerBase
     public async Task<ActionResult<ActorDTO>> PostActor(ActorCreateDTO actorDTO)
     {
         var actor = new Actor(actorDTO.Name, actorDTO.BirthYear);
-        _serviceManager.ActorService.Add(actor);
+        await _serviceManager.ActorService.Add(actor);
 
         return CreatedAtAction("GetActor", new { id = actor.Id }, actorDTO);
     }
@@ -118,7 +118,7 @@ public class ActorsController : ControllerBase
             return BadRequest();
         }
 
-        _serviceManager.VideoMovieService.AddActor(movie, actor);
+        await _serviceManager.VideoMovieService.AddActor(movie, actor);
 
         return Accepted();
     }
@@ -127,13 +127,13 @@ public class ActorsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteActor(int id)
     {
-        var actor = await _serviceManager.ActorService.GetAsync(id);
+        Actor actor = await _serviceManager.ActorService.GetAsync(id);
         if (actor == null)
         {
             return NotFound();
         }
 
-        _serviceManager.ActorService.Remove(actor);
+        await _serviceManager.ActorService.Remove(actor);
 
         return NoContent();
     }

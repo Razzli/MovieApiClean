@@ -1,12 +1,12 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Movie.Contracts.Contracts;
-using Movie.Core.DomainContracts;
+using Movie.Contracts.Contracts.Services;
 using Movie.Core.DTOs;
 using Movie.Core.Entities;
 using Movie.Core.Paging;
-using Movie.Data.Data;
-using System.Reflection;
+
+namespace Movie.Presentation.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -23,33 +23,30 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult<PagedResult<MovieDTO>>> GetMovies(int? pageSize, int? page)
     {
         PaginatedList<MovieDTO> movieDTOs = new PaginatedList<MovieDTO>((await _serviceManager.VideoMovieService.GetAllAsync()).Select(
-            Movie => new MovieDTO() 
-            { 
+            Movie => new MovieDTO()
+            {
                 Id = Movie.Id,
                 Title = Movie.Title,
                 Year = Movie.Year,
                 Duration = Movie.Duration
             }).ToList(), pageSize ?? 10, page ?? 1);
-        return new PagedResult<MovieDTO>(movieDTOs);
+        return Ok(new PagedResult<MovieDTO>(movieDTOs));
     }
 
     // GET: api/Movie/5
     [HttpGet("{id}")]
     public async Task<ActionResult<MovieDTO>> GetMovie(int id)
     {
-        var movie = await _serviceManager.VideoMovieService.GetAsync(id);
+        if (!(await _serviceManager.VideoMovieService.VideoMovieExists(id))) return NotFound();
+        VideoMovie movie = await _serviceManager.VideoMovieService.GetAsync(id);
 
-        if (movie == null)
+        MovieDTO movieDTO = new MovieDTO()
         {
-            return NotFound();
-        }
-        var movieDTO = new MovieDTO()
-                        {
-                            Id = movie.Id,
-                            Title = movie.Title,
-                            Year = movie.Year,
-                            Duration = movie.Duration
-                        };
+            Id = movie.Id,
+            Title = movie.Title,
+            Year = movie.Year,
+            Duration = movie.Duration
+        };
 
         return movieDTO;
     }
@@ -58,11 +55,8 @@ public class MoviesController : ControllerBase
     [HttpGet("{id}/details")]
     public async Task<ActionResult<MovieDetailDTO>> GetMovieDetails(int id)
     {
+        if (!(await _serviceManager.VideoMovieService.VideoMovieExists(id))) return NotFound();
         VideoMovie movie = await _serviceManager.VideoMovieService.GetAsync(id);
-        if (movie == null)
-        {
-            return NotFound();
-        }
         movie.MovieDetails = await _serviceManager.MovieDetailsService.GetAsync(movie.Id);
         movie.Genre = (await _serviceManager.GenreService.GetAllAsync()).FirstOrDefault(e => e.Movies.Contains(movie));
         movie.Reviews = (await _serviceManager.ReviewService.GetAllAsync()).Where(e => e.MovieID == movie.Id).ToList();
@@ -78,10 +72,15 @@ public class MoviesController : ControllerBase
             Language = movie.MovieDetails.Langueage,
             Budget = movie.MovieDetails.Budget,
             Reviews = movie.Reviews.Select(
-                Review => new ReviewDTO() { Id = Review.Id, ReviewerName = Review.ReviewerName, 
-                    Comment = Review.Comment, Rating = Review.Rating}).ToList() ?? null,
+                Review => new ReviewDTO()
+                {
+                    Id = Review.Id,
+                    ReviewerName = Review.ReviewerName,
+                    Comment = Review.Comment,
+                    Rating = Review.Rating
+                }).ToList() ?? null,
             Actors = movie.Actors.Select(
-                Actor => new ActorDTO() { Id = Actor.Id, Name = Actor.Name, BirthYear = Actor.BirthYear}).ToList() ?? null,
+                Actor => new ActorDTO() { Id = Actor.Id, Name = Actor.Name, BirthYear = Actor.BirthYear }).ToList() ?? null,
             Genre = new GenreDTO() { Id = movie.Genre.Id, Name = movie.Genre.Name }
         };
 
@@ -122,7 +121,7 @@ public class MoviesController : ControllerBase
 
         try
         {
-            _serviceManager.VideoMovieService.Update(movie);
+            await _serviceManager.VideoMovieService.Update(movie);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -145,25 +144,28 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult<MovieDTO>> PostMovie(MovieCreateDTO movieCreateDTO)
     {
         List<Genre> genres = (await _serviceManager.GenreService.GetAllAsync()).ToList();
-        if (!genres.Where(e => e.Name == movieCreateDTO.Genre).Any()) return NotFound();
+        if (!genres.Where(e => e.Name == movieCreateDTO.Genre).Any()) return Problem(
+            title: "Bad Input",
+            detail: $"Genre {movieCreateDTO.Genre} existerar inte",
+            type: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1",
+            statusCode: StatusCodes.Status404NotFound);
+
+
         VideoMovie movie = new VideoMovie(movieCreateDTO.Title, movieCreateDTO.Year, movieCreateDTO.Duration);
         movie.Genre = genres.Where(e => e.Name == movieCreateDTO.Genre).First();
         movie.MovieDetails = new MovieDetails(movieCreateDTO.Synopsis, movieCreateDTO.Language, movieCreateDTO.Budget);
-        _serviceManager.VideoMovieService.Add(movie);
+        await _serviceManager.VideoMovieService.Add(movie);
 
         return CreatedAtAction("GetMovie", new { id = movie.Id }, movieCreateDTO);
     }
-    
+
     // DELETE: api/Movie/5
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteMovie(int id)
     {
+        if (!(await _serviceManager.VideoMovieService.VideoMovieExists(id))) return NotFound();
         VideoMovie movie = await _serviceManager.VideoMovieService.GetAsync(id);
-        if (movie == null)
-        {
-            return NotFound();
-        }
-        _serviceManager.VideoMovieService.Remove(movie);
+        await _serviceManager.VideoMovieService.Remove(movie);
 
         return NoContent();
     }

@@ -1,11 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Movie.Contracts.Contracts;
-using Movie.Core.DomainContracts;
+using Movie.Contracts.Contracts.Services;
 using Movie.Core.DTOs;
 using Movie.Core.Entities;
 using Movie.Core.Paging;
-using Movie.Data.Data;
+
+namespace Movie.Presentation.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -22,13 +21,16 @@ public class ReviewsController : ControllerBase
     public async Task<ActionResult<PagedResult<ReviewDTO>>> GetReview(int id, int? pageSize, int? page)
     {
 
-        if (!(await _serviceManager.VideoMovieService.VideoMovieExists(id))) {
-            return NotFound();
-        }
+        if (!(await _serviceManager.VideoMovieService.VideoMovieExists(id))) return NotFound();
         List<Review> reviews = (await _serviceManager.ReviewService.GetAllAsync()).Where(e => e.MovieID == id).ToList();
         PaginatedList<ReviewDTO> Reviews = new PaginatedList<ReviewDTO>(reviews.
-            Select(Review => new ReviewDTO {
-                Id = Review.Id, Comment = Review.Comment, Rating = Review.Rating, ReviewerName = Review.ReviewerName }).ToList(),
+            Select(Review => new ReviewDTO
+            {
+                Id = Review.Id,
+                Comment = Review.Comment,
+                Rating = Review.Rating,
+                ReviewerName = Review.ReviewerName
+            }).ToList(),
                 pageSize ?? 10, page ?? 1);
         return new PagedResult<ReviewDTO>(Reviews);
     }
@@ -45,9 +47,9 @@ public class ReviewsController : ControllerBase
         {
             return NotFound();
         }
-        _serviceManager.ReviewService.Add(review);
+        await _serviceManager.ReviewService.Add(review);
         movie.Reviews.Add(review);
-        _serviceManager.VideoMovieService.Update(movie);
+        await _serviceManager.VideoMovieService.Update(movie);
 
         return CreatedAtAction("GetReview", new { id = review.Id }, reviewDTO);
     }
@@ -62,7 +64,7 @@ public class ReviewsController : ControllerBase
             return NotFound();
         }
 
-        _serviceManager.ReviewService.Remove(review);
+        await _serviceManager.ReviewService.Remove(review);
 
         return NoContent();
     }

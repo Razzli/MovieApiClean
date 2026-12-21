@@ -1,6 +1,6 @@
 ﻿using Movie.Core.DomainContracts;
 
-namespace Movie.Contracts.Contracts
+namespace Movie.Contracts.Contracts.Services
 {
     public interface IServiceManager
     {
